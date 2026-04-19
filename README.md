@@ -1,20 +1,18 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Beauty Preview MVP
+
+This branch adds a `/preview` flow — patient uploads a selfie, picks Botox / filler / laser / peel treatments (or a future-self projection), sees a clinically-styled before/after slider, and can request a consultation. See [`docs/MVP_PLAN.md`](./docs/MVP_PLAN.md) and [`docs/APP_STORE_DEPLOYMENT.md`](./docs/APP_STORE_DEPLOYMENT.md).
+
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+cp .env.example .env.local        # all keys are optional — runs in mock mode without them
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000/preview](http://localhost:3000/preview) for the new flow, or [http://localhost:3000](http://localhost:3000) for the existing internal dashboard.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
