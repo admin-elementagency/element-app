@@ -4,7 +4,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RotateCcw, Sparkles, ChevronRight } from "lucide-react";
+import { RotateCcw, Sparkles, ChevronRight, Crosshair } from "lucide-react";
 import { TREATMENTS, type Treatment } from "./treatments";
 /* eslint-disable @next/next/no-img-element */
 
@@ -71,10 +71,16 @@ function RegionOverlay({
 }
 
 export function Simulator({ photo, onContinue, onBack }: Props) {
-  const [intensities, setIntensities] = useState<Intensities>({});
+  // Pre-seed the lip slider so the divider preview shows an obvious
+  // change the moment the simulator opens.
+  const [intensities, setIntensities] = useState<Intensities>({ lips: 0.35 });
   const [split, setSplit] = useState(50);
+  const [align, setAlign] = useState({ x: 0, y: 0, scale: 1 });
+  const [showGuide, setShowGuide] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+
+  const overlayTransform = `translate(${align.x}%, ${align.y}%) scale(${align.scale})`;
 
   const setGroupIntensity = (group: TreatmentGroup, value: number) => {
     setIntensities((prev) => {
@@ -132,29 +138,51 @@ export function Simulator({ photo, onContinue, onBack }: Props) {
         <CardContent>
           <div
             ref={containerRef}
-            className="relative aspect-square w-full max-w-xl mx-auto overflow-hidden rounded-xl bg-muted select-none touch-none"
+            className="relative aspect-square w-full max-w-xl mx-auto overflow-hidden rounded-xl bg-muted select-none touch-none cursor-ew-resize"
             onPointerDown={(e) => {
               dragging.current = true;
-              (e.target as Element).setPointerCapture?.(e.pointerId);
+              e.currentTarget.setPointerCapture?.(e.pointerId);
               onPointerMove(e);
             }}
             onPointerMove={onPointerMove}
-            onPointerUp={() => (dragging.current = false)}
+            onPointerUp={(e) => {
+              dragging.current = false;
+              e.currentTarget.releasePointerCapture?.(e.pointerId);
+            }}
             onPointerCancel={() => (dragging.current = false)}
           >
             {/* Before image (base layer) */}
             <img src={photo} alt="Before" className="absolute inset-0 h-full w-full object-cover" />
 
-            {/* After layer (clipped by split position) */}
+            {/* After layer (clipped so "predicted" appears on the right of the divider) */}
             <div
               className="absolute inset-0"
-              style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
+              style={{ clipPath: `inset(0 0 0 ${split}%)` }}
             >
               <img src={photo} alt="After" className="absolute inset-0 h-full w-full object-cover" />
-              {TREATMENTS.map((t) => (
-                <RegionOverlay key={t.id} t={t} v={intensities[t.id] ?? 0} photo={photo} />
-              ))}
+              <div
+                className="absolute inset-0"
+                style={{ transform: overlayTransform, transformOrigin: "center" }}
+              >
+                {TREATMENTS.map((t) => (
+                  <RegionOverlay key={t.id} t={t} v={intensities[t.id] ?? 0} photo={photo} />
+                ))}
+              </div>
             </div>
+
+            {/* Alignment guide — helps the user line their face up with the scanner regions */}
+            {showGuide && (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{ transform: overlayTransform, transformOrigin: "center" }}
+              >
+                <div className="absolute left-1/2 top-1/2 h-[74%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-[var(--ea-yellow)]/80" />
+                <div className="absolute left-[20%] right-[20%] top-[42%] h-px bg-[var(--ea-yellow)]/60" />
+                <div className="absolute left-1/2 top-[75%] -translate-x-1/2 text-[10px] font-semibold text-[var(--ea-yellow)] bg-black/50 rounded px-1.5 py-0.5">
+                  lips
+                </div>
+              </div>
+            )}
 
             {/* Split handle */}
             <div
@@ -216,6 +244,66 @@ export function Simulator({ photo, onContinue, onBack }: Props) {
               </div>
             );
           })}
+
+          <div className="pt-2 border-t space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                <Crosshair className="h-4 w-4 text-[var(--ea-yellow)]" />
+                Align face
+              </div>
+              <button
+                className="text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setShowGuide((s) => !s)}
+              >
+                {showGuide ? "Hide guide" : "Show guide"}
+              </button>
+            </div>
+            <p className="text-xs text-muted-foreground -mt-1">
+              Nudge until the yellow oval wraps your face and the line sits on your eyes.
+            </p>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs text-muted-foreground">Horizontal</label>
+                <span className="text-xs tabular-nums text-muted-foreground w-10 text-right">{align.x}%</span>
+              </div>
+              <input
+                type="range"
+                min={-25}
+                max={25}
+                value={align.x}
+                onChange={(e) => setAlign((a) => ({ ...a, x: Number(e.target.value) }))}
+                className="w-full accent-[var(--ea-yellow)]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs text-muted-foreground">Vertical</label>
+                <span className="text-xs tabular-nums text-muted-foreground w-10 text-right">{align.y}%</span>
+              </div>
+              <input
+                type="range"
+                min={-25}
+                max={25}
+                value={align.y}
+                onChange={(e) => setAlign((a) => ({ ...a, y: Number(e.target.value) }))}
+                className="w-full accent-[var(--ea-yellow)]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs text-muted-foreground">Size</label>
+                <span className="text-xs tabular-nums text-muted-foreground w-10 text-right">{align.scale.toFixed(2)}×</span>
+              </div>
+              <input
+                type="range"
+                min={70}
+                max={140}
+                value={Math.round(align.scale * 100)}
+                onChange={(e) => setAlign((a) => ({ ...a, scale: Number(e.target.value) / 100 }))}
+                className="w-full accent-[var(--ea-yellow)]"
+              />
+            </div>
+          </div>
 
           <div className="pt-2 border-t space-y-2">
             <Button variant="outline" className="w-full" onClick={reset}>

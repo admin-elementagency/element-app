@@ -24,10 +24,10 @@ export const TREATMENTS: Treatment[] = [
     category: "Fillers",
     description: "Adds volume and definition to the upper and lower lip.",
     clipPath:
-      "polygon(38% 72%, 45% 70%, 50% 71%, 55% 70%, 62% 72%, 60% 78%, 55% 81%, 50% 82%, 45% 81%, 40% 78%)",
-    filter: (v) => `saturate(${1 + v * 0.9}) contrast(${1 + v * 0.18})`,
-    transform: (v) => `scaleY(${1 + v * 0.18})`,
-    tint: (v) => `rgba(200, 60, 80, ${v * 0.22})`,
+      "polygon(36% 71%, 45% 68%, 50% 70%, 55% 68%, 64% 71%, 62% 80%, 55% 83%, 50% 84%, 45% 83%, 38% 80%)",
+    filter: (v) => `saturate(${1 + v * 1.2}) contrast(${1 + v * 0.22})`,
+    transform: (v) => `scaleY(${1 + v * 0.28})`,
+    tint: (v) => `rgba(210, 60, 80, ${v * 0.35})`,
     blendMode: "multiply",
   },
   {
