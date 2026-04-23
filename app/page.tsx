@@ -1,10 +1,11 @@
 'use client'
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Home, ListChecks, Link2, FolderKanban, Calendar as CalIcon, LayoutGrid,
   BadgeCheck, BarChart3, Sparkles, Globe, Users, CreditCard, Settings as SettingsIcon,
-  Activity, AlertTriangle, Building2, TrendingUp, Moon, Sun
+  Activity, AlertTriangle, Building2, TrendingUp, Moon, Sun, ScanFace
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -201,6 +202,11 @@ export default function ElementInternalDashboardVisual() {
               <Pill>Internal</Pill>
             </div>
             <div className="flex items-center gap-2">
+              <Link href="/face-scanner">
+                <Button variant="outline">
+                  <ScanFace className="h-4 w-4" /> Face Scanner
+                </Button>
+              </Link>
               <Button variant="outline">Add Client</Button>
               <Button className="bg-[var(--ea-yellow)] text-black hover:opacity-90">New Task</Button>
             </div>
