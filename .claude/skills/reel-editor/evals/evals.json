@@ -1,0 +1,24 @@
+{
+  "skill_name": "reel-editor",
+  "note": "Test prompts for a future eval iteration. Runs need a real talking-head video file supplied via `files` — record a ~60s clip with deliberate pauses and one restarted sentence to exercise silence + failed-take detection.",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I just recorded raw-take.mp4 for an instagram reel but there's a bunch of dead air and I flubbed a couple lines and re-said them. can you clean it up into something postable? vertical format please",
+      "expected_output": "A rendered 9:16 final.mp4 with silences trimmed and only the last take of each restarted line kept, plus a cuts.json the user could inspect, and a summary of what was cut.",
+      "files": ["raw-take.mp4"]
+    },
+    {
+      "id": 2,
+      "prompt": "Here's my talking head video demo.mp4 — transcribe it and show me what you'd cut before actually rendering anything. I want to approve the edit first.",
+      "expected_output": "transcript.json and cuts.json produced, a human-readable summary of proposed cuts (silences, failed takes) presented for approval, and NO render performed yet.",
+      "files": ["demo.mp4"]
+    },
+    {
+      "id": 3,
+      "prompt": "The best line in clip.mp4 is around the 40 second mark where I ask 'what if your agency ran itself?' — make that the opener and cut the rambling intro, then render it.",
+      "expected_output": "cuts.json reordered so the ~40s segment is first in the array, intro segments marked keep:false, and a rendered final.mp4 that opens on the requested line.",
+      "files": ["clip.mp4"]
+    }
+  ]
+}
